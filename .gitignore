@@ -120,6 +120,9 @@ buildNumber.properties
 
 # Bridgee specific
 # Keep placeholder files but ignore real configuration
-!google-services.json
+# Real Firebase configuration must stay untracked.
 # Uncomment to ignore real Firebase config if using placeholder approach
 # google-services.json
+
+# Local Bridgee project credentials
+bridgee.properties

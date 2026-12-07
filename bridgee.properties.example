@@ -1,0 +1,5 @@
+# Copy to bridgee.properties (ignored by Git). Defaults already run offline.
+# Use only your project-specific SDK credentials, never a backend producer token.
+tenantId=example-tenant
+tenantKey=example-key
+dryRun=true

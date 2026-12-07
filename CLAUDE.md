@@ -1,46 +1,13 @@
-# CLAUDE.md
+# Repository guidance
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This Java Android example demonstrates the published Maven Central dependency `ai.bridgee:bridgee-android-sdk:3.0.0` with `firstOpenWithConsent` and an empty `MatchBundle`.
 
-## Purpose
+Use JDK 17, Android SDK 34 / Build Tools 34.0.0 and the committed Gradle 8.7 wrapper. Run `./gradlew clean assembleDebug testDebugUnitTest lintDebug`. CI runs this with no client secrets, then checks the optional Google Services plugin using a synthetic Firebase configuration.
 
-Example Android app (Java, single-module) demonstrating integration of the **Bridgee SDK** (`ai.bridgee:bridgee-android-sdk`) for user attribution / UTM tracking, paired with Firebase Analytics as the `AnalyticsProvider`. The project is intentionally minimal — it exists as a reference implementation, not a full product.
+The default is offline `dryRun=true`. The actual SDK returns `dry_run` without matching or analytics delivery. Do not describe that as a successful attribution. Consent defaults to denied; native Google preservation returns a distinct state. Firebase collection defaults to disabled in the manifest. No manual `first_open` or PII fields are allowed in this example.
 
-## Common Commands
+`MainActivity` owns consent and UI; `AnalyticsProvider` forwards authorized analytics to optional Firebase. `BridgeeSDK.create` prevents retaining an obsolete Activity provider across recreation. SDK installation identity and delivery dedupe remain persistent.
 
-Gradle wrapper is committed; use it directly. All commands run from the repo root.
+`bridgee.properties` and `app/google-services.json` are untracked local configurations. Never commit real customer credentials, Firebase configuration, or logs with payloads. `tools/write_test_firebase.py` writes a synthetic build-only config and refuses to overwrite existing files.
 
-- Build debug APK: `./gradlew assembleDebug`
-- Build release APK: `./gradlew assembleRelease`
-- Install on connected device/emulator: `./gradlew installDebug`
-- Clean: `./gradlew clean`
-- Lint: `./gradlew lint` (note: `abortOnError false` in `app/build.gradle` — lint never fails the build)
-- Run unit tests: `./gradlew test`
-- Run a single unit test: `./gradlew :app:testDebugUnitTest --tests "ai.bridgee.androidexampleapp.SomeTest.someMethod"`
-
-There is currently no test source set under `app/src/test` or `app/src/androidTest` — test tasks will be no-ops until tests are added.
-
-## Architecture
-
-Everything non-boilerplate lives in `app/src/main/java/ai/bridgee/androidexampleapp/MainActivity.java`. The flow across that single file is the architecture:
-
-1. `onCreate` obtains a `FirebaseAnalytics` instance, then calls `initializeAnalyticsProvider()` and `initializeBridgeeSDK()` — **in that order**, because the SDK singleton requires the provider.
-2. `initializeAnalyticsProvider()` builds an anonymous `AnalyticsProvider` that forwards `logEvent` / `setUserProperty` to Firebase. This is the bridge between the Bridgee SDK and whatever analytics backend the host app uses — swap this implementation to change backends.
-3. `initializeBridgeeSDK()` calls `BridgeeSDK.getInstance(context, analyticsProvider, tenantId, tenantKey, dryRun)`. `tenantId` / `tenantKey` are hardcoded placeholders (`"tenant-id"` / `"tenant-key"`) and **must** be replaced for the SDK to work against real infrastructure. `dryRun=true` is the testing mode.
-4. On button tap, `callBridgeeFirstOpen()` builds a `MatchBundle` from the form fields (`withName`/`withEmail`/`withPhone`) and invokes `bridgeeSDK.firstOpen(bundle, ResponseCallback<MatchResponse>)`. The callback fires on a background thread — both `ok` and `error` paths wrap UI work in `runOnUiThread`.
-
-Key integration points when modifying:
-- To add user fields: extend the `MatchBundle` chain in `callBridgeeFirstOpen` (SDK also exposes `withGclid`, `withCustomParam`).
-- To read more attribution data: `MatchResponse` exposes `getUtmSource` / `getUtmMedium` / `getUtmCampaign`; extend `showResponseDialog` accordingly.
-- To change analytics backend: replace the body of `initializeAnalyticsProvider` — nothing else needs to change.
-
-## Config & Secrets
-
-- `app/google-services.json` in the repo is a **placeholder**. Replace with a real Firebase config for package `ai.bridgee.androidexampleapp` before building against Firebase. Do not commit the real file.
-- Tenant credentials in `MainActivity.initializeBridgeeSDK()` are inline strings. Production apps should move these out of source.
-
-## Build Environment
-
-- AGP 8.5.2, `com.google.gms.google-services` 4.4.0 (see root `build.gradle`).
-- `compileSdk` / `targetSdk` 34, `minSdk` 21, Java 8 source/target (`app/build.gradle`).
-- Firebase BoM 32.7.0 governs Firebase dep versions; Bridgee SDK pinned to `2.3.0`.
+Tests exercise the actual public SDK through Robolectric: denied/revoked consent, dry run, native Google preservation, Activity recreation and the live configuration guard. Device/Play Store attribution and Firebase DebugView validation need separate authorized project credentials and a real install journey; a green build does not establish them.

@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Simple Form App"
+rootProject.name = "Bridgee SDK 3 Example"
 include ':app'
