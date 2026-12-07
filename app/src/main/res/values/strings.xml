@@ -1,10 +1,17 @@
 <resources>
-    <string name="app_name">First Open Simulator</string>
-    <string name="name_hint">Name</string>
-    <string name="email_hint">Email</string>
-    <string name="phone_hint">Phone</string>
-    <string name="send_button">Send First Open</string>
-    <string name="dialog_title">Information</string>
-    <string name="dialog_message">work in progress</string>
-    <string name="dialog_ok">OK</string>
+    <string name="app_name">Bridgee SDK 3.0.0</string>
+    <string name="intro">Test attribution with an empty MatchBundle. No name, email or phone is needed.</string>
+    <string name="consent_label">Allow attribution and analytics for this test</string>
+    <string name="native_google_label">Preserve native Google attribution (skip Bridgee match)</string>
+    <string name="send_button">Test attribution</string>
+    <string name="mode_dry_run">Offline simulation: no Bridgee match request or analytics delivery.</string>
+    <string name="mode_live">Live mode: uses your project credentials and may consume its allowance.</string>
+    <string name="consent_required">Consent required. No attribution request was sent.</string>
+    <string name="configuration_required">Configure bridgee.properties with your test SDK credentials and add your own app/google-services.json before a live test.</string>
+    <string name="result_dry_run">dry_run: simulation completed. No campaign was resolved or sent to Firebase.</string>
+    <string name="result_native_google">native_google_preserved: no Bridgee match request. Firebase keeps its native attribution.</string>
+    <string name="result_unmatched">unmatched: no eligible campaign found. Do not invent an attributed source.</string>
+    <string name="result_resolved">resolved\nSource: %1$s\nMedium: %2$s\nCampaign: %3$s</string>
+    <string name="result_error">Request failed. Check connectivity and test credentials. No match is confirmed.</string>
+    <string name="result_waiting">Waiting for the test result…</string>
 </resources>

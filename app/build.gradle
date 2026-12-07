@@ -1,7 +1,19 @@
 plugins {
     id 'com.android.application'
-    id 'com.google.gms.google-services'
 }
+
+// Firebase is optional for the offline smoke test. A live integration needs your own file.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+def bridgeeConfig = new Properties()
+def bridgeeFile = rootProject.file('bridgee.properties')
+if (bridgeeFile.exists()) bridgeeFile.withInputStream { bridgeeConfig.load(it) }
+def tenantId = bridgeeConfig.getProperty('tenantId', 'example-tenant')
+def tenantKey = bridgeeConfig.getProperty('tenantKey', 'example-key')
+def dryRun = bridgeeConfig.getProperty('dryRun', 'true')
+if (!(dryRun in ['true', 'false'])) throw new GradleException('dryRun must be true or false')
+def javaString = { value -> '"' + value.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('\r', '\\r') + '"' }
 
 android {
     namespace 'ai.bridgee.androidexampleapp'
@@ -12,7 +24,10 @@ android {
         minSdk 21
         targetSdk 34
         versionCode 1
-        versionName "1.0"
+        versionName "3.0.0"
+        buildConfigField 'String', 'BRIDGEE_TENANT_ID', javaString(tenantId)
+        buildConfigField 'String', 'BRIDGEE_TENANT_KEY', javaString(tenantKey)
+        buildConfigField 'boolean', 'BRIDGEE_DRY_RUN', dryRun
     }
 
     buildTypes {
@@ -26,10 +41,9 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
     
-    lintOptions {
-        abortOnError false
-        checkReleaseBuilds false
-    }
+    buildFeatures { buildConfig true }
+    testOptions { unitTests.includeAndroidResources = true }
+    lint { abortOnError true }
     
     packaging {
         resources {
@@ -46,9 +60,11 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     
     // Bridgee SDK
-    implementation 'ai.bridgee:bridgee-android-sdk:2.3.0'
+    implementation 'ai.bridgee:bridgee-android-sdk:3.0.0'
     
     // Firebase
     implementation platform('com.google.firebase:firebase-bom:32.7.0')
     implementation 'com.google.firebase:firebase-analytics'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 }
